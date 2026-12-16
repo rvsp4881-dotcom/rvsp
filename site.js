@@ -1,4 +1,4 @@
-// RVSP · v3. Fotos ../p/, fotogramas 360 en ../spin/<foto>/01.webp … 24.webp (opcionales).
+// RVSP · v4. Fotos p/, fotogramas 360 en spin/<foto>/01.webp … 24.webp (opcionales).
 (function () {
   var IG = "rvsp_____", DM = "https://ig.me/m/" + IG, FR = 24;
   var SHOES = ["37","38","39","40","41","42","43","44","45"], ROPA = ["S","M","L","XL"], PHONES = [];
@@ -23,11 +23,11 @@
     t.textContent = msg; requestAnimationFrame(function () { t.classList.add("show"); });
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 3600);
   }
-  function probe(file, cb) { var im = new Image(); im.onload = function () { cb(true); }; im.onerror = function () { cb(false); }; im.src = "../spin/" + file + "/01.webp"; }
+  function probe(file, cb) { var im = new Image(); im.onload = function () { cb(true); }; im.onerror = function () { cb(false); }; im.src = "spin/" + file + "/01.webp"; }
 
   // Visor 360: arrastrar o flechas; solo si hay fotogramas.
   function viewer(stage, file, alt) {
-    var still = new Image(); still.alt = alt; still.decoding = "async"; still.src = "../p/" + file + ".webp";
+    var still = new Image(); still.alt = alt; still.decoding = "async"; still.src = "p/" + file + ".webp";
     var frames = [], idx = 0, bar = el("div", "sheet__bar"), fill = el("i"), hint = el("span", "sheet__hint", "Arrastra para girar · 360°");
     bar.appendChild(fill); stage.innerHTML = ""; stage.append(still, bar, hint);
     function show(i) { if (!frames.length) return; idx = (i % FR + FR) % FR; still.src = frames[idx].src; fill.style.width = ((idx + 1) / FR * 100) + "%"; }
@@ -38,21 +38,22 @@
     stage.onkeydown = function (e) { if (e.key === "ArrowLeft") show(idx - 1); if (e.key === "ArrowRight") show(idx + 1); };
     probe(file, function (ok) {
       if (!ok) return;
-      for (var k = 1; k <= FR; k++) { var f = new Image(); f.src = "../spin/" + file + "/" + String(k).padStart(2, "0") + ".webp"; frames.push(f); }
+      for (var k = 1; k <= FR; k++) { var f = new Image(); f.src = "spin/" + file + "/" + String(k).padStart(2, "0") + ".webp"; frames.push(f); }
       bar.classList.add("on"); hint.classList.add("on"); show(0);
     });
-    return { setFile: function (f, a) { file = f; still.alt = a; still.src = "../p/" + f + ".webp"; } };
+    return { setFile: function (f, a) { file = f; still.alt = a; still.src = "p/" + f + ".webp"; } };
   }
 
   // Abre el producto en la hoja: color, talla y pedido.
   var sheet = null;
   function open(p) {
-    if (!sheet) { sheet = el("dialog", "sheet"); sheet.setAttribute("aria-label", "Producto"); document.body.appendChild(sheet); }
+    if (!sheet) { sheet = el("dialog", "sheet"); sheet.setAttribute("aria-label", "Producto"); document.body.appendChild(sheet);
+      sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); }); }
     sheet.innerHTML = "";
     var close = el("button", "sheet__close", "×"); close.type = "button"; close.setAttribute("aria-label", "Cerrar");
     close.onclick = function () { sheet.close(); };
     var grid = el("div", "sheet__grid"), stage = el("div", "sheet__media");
-    stage.tabIndex = 0; stage.setAttribute("role", "img");
+    stage.tabIndex = 0; stage.setAttribute("role", "img"); stage.setAttribute("aria-label", "Imagen de " + p.name + ". Usa las flechas del teclado para girarla.");
     var info = el("div", "sheet__info"), h = el("h2", "", p.name), price = el("p", "price", "Consultar precio");
     var color = p.colors[0].n, size = "";
     var cl = el("p", "lbl", "Color: "), cb = el("b", "", color); cl.appendChild(cb);
@@ -108,7 +109,7 @@
   function article(p, i) {
     var a = el("article", "art rv"); a.tabIndex = 0; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Ver " + p.name);
     a.style.setProperty("--dl", (i % 3) * 110 + "ms");
-    var frame = el("div", "art__frame"), img = new Image(); img.alt = p.name; img.decoding = "async"; img.loading = "lazy"; img.src = "../p/" + p.colors[0].f + ".webp";
+    var frame = el("div", "art__frame"), img = new Image(); img.alt = p.name; img.decoding = "async"; img.loading = "lazy"; img.src = "p/" + p.colors[0].f + ".webp";
     frame.append(img, el("span", "art__num", String(i + 1).padStart(2, "0")));
     var cta = el("div", "art__cta"); cta.append(el("span", "", p.sizes ? "Elige color y talla" : "Elige color"), el("span", "", "→"));
     frame.appendChild(cta);
@@ -132,7 +133,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     document.documentElement.classList.add("js");
     var top = document.querySelector(".top");
-    function onScroll() { if (!top) return; var y = scrollY; top.classList.toggle("solid", y > window.innerHeight * 0.6); top.classList.toggle("light", y <= window.innerHeight * 0.6 && top.dataset.hero === "1"); }
+    function onScroll() { if (!top || top.dataset.hero !== "1") return; var past = scrollY > window.innerHeight * 0.6; top.classList.toggle("solid", past); top.classList.toggle("light", !past); }
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
     var home = document.getElementById("home-grid");
     if (home) render(home, P.filter(function (p) { return ["af1","am95","cartera","funda","pantalon","dunk"].indexOf(p.id) > -1; }));
